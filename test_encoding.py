@@ -1,5 +1,5 @@
 """
-test_encoding.py — Test suite for the emoji encoder (multi-mode AES edition).
+test_encoding.py - Test suite for the emoji encoder (multi-mode AES edition).
 
 Covers:
   - Plain encode/decode (magic byte 0x00)
@@ -244,6 +244,21 @@ class TestEncodeSpread(unittest.TestCase):
         encoded = encode_spread(carrier, "hi")
         self.assertEqual(visible_length(encoded), len(carrier))
 
+    def test_spread_preserves_byte_order(self):
+        """Regression: long payload with distinct bytes over a short carrier."""
+        text = "".join(chr(33 + i % 90) for i in range(300))
+        for carrier in ["ab", "hello", "abcdefghij"]:
+            with self.subTest(carrier=carrier):
+                encoded = encode_spread(carrier, text)
+                self.assertEqual(decode(encoded), text)
+                self.assertEqual(decode(encoded.replace(carrier[0], carrier[0], 1)), text)
+
+    def test_spread_keeps_zwj_emoji_whole(self):
+        family = "\U0001F468\u200D\U0001F469\u200D\U0001F467"
+        encoded = encode_spread(family + "x", "secret message")
+        self.assertTrue(encoded.startswith(family))
+        self.assertEqual(decode(encoded), "secret message")
+
     def test_spread_empty_carrier_raises(self):
         with self.assertRaises(ValueError):
             encode_spread("", "hello")
@@ -301,4 +316,3 @@ class TestKeyGenerator(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-    

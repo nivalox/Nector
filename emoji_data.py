@@ -1,5 +1,5 @@
 """
-emoji_data.py — Built-in carrier character lists.
+emoji_data.py - Built-in carrier character lists.
 
 These are just defaults.  The CLI lets you type any character or string
 you want as a carrier; these lists exist for quick interactive picking.

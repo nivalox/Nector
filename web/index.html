@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Emoji Encoder — Hide messages in plain sight</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>" />
+  <title>Nector - Sweet secrets, hidden in plain sight</title>
+  <link rel="canonical" href="https://nectorium.vercel.app/" />
+  <meta property="og:url" content="https://nectorium.vercel.app/" />
+  <meta property="og:title" content="Nector" />
+  <meta name="description" content="Hide messages inside emoji and text with invisible Unicode characters and AES-GCM." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐝</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
@@ -13,30 +17,30 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:         #06060f;
-      --bg2:        #0b0b18;
-      --bg3:        #10101e;
-      --bg4:        #151525;
-      --border:     #1c1c2e;
-      --border2:    #2a2a44;
-      --border3:    #3a3a5a;
-      --amber:      #f59e0b;
-      --amber-dim:  #b47308;
-      --amber-glow: #f59e0b28;
-      --amber-mid:  #f59e0b66;
-      --cyan:       #22d3ee;
-      --cyan-dim:   #0891b2;
-      --cyan-glow:  #22d3ee20;
+      --bg:         #0c0803;
+      --bg2:        #140e06;
+      --bg3:        #1b1309;
+      --bg4:        #231a0c;
+      --border:     #2c2010;
+      --border2:    #43301a;
+      --border3:    #5e4524;
+      --amber:      #ffb81c;
+      --amber-dim:  #b07c10;
+      --amber-glow: #ffb81c28;
+      --amber-mid:  #ffb81c66;
+      --cyan:       #f4e2a0;
+      --cyan-dim:   #a8923f;
+      --cyan-glow:  #f4e2a020;
       --green:      #4ade80;
       --green-glow: #4ade8020;
       --red:        #f87171;
       --red-glow:   #f8717120;
-      --teal:       #2dd4bf;
-      --teal-glow:  #2dd4bf20;
-      --text:       #b8b8d0;
-      --text-dim:   #4a4a6a;
-      --text-mid:   #7070a0;
-      --text-hi:    #eeeef8;
+      --teal:       #e9a23b;
+      --teal-glow:  #e9a23b20;
+      --text:       #d8c9a8;
+      --text-dim:   #7a6a4a;
+      --text-mid:   #a39070;
+      --text-hi:    #fff4d6;
       --radius:     10px;
       --radius-lg:  16px;
     }
@@ -56,15 +60,15 @@
 
     /* scan lines */
     body::after {
-      content: ''; position: fixed; inset: 0;
-      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
-      pointer-events: none; z-index: 0; opacity: 0.4;
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.6;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23ffb81c' stroke-opacity='.08' stroke-width='1.5'/%3E%3C/svg%3E");
+      background-size: 56px 100px;
     }
 
     .blob { position: fixed; border-radius: 50%; filter: blur(140px); pointer-events: none; z-index: 0; }
-    .blob-1 { width: 600px; height: 600px; background: radial-gradient(circle, #f59e0b14 0%, transparent 70%); top: -250px; left: -200px; animation: drift 20s ease-in-out infinite alternate; }
-    .blob-2 { width: 500px; height: 500px; background: radial-gradient(circle, #8b5cf614 0%, transparent 70%); bottom: -200px; right: -150px; animation: drift 26s ease-in-out infinite alternate-reverse; }
-    .blob-3 { width: 300px; height: 300px; background: radial-gradient(circle, #22d3ee0a 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); animation: drift 32s ease-in-out infinite alternate; }
+    .blob-1 { width: 600px; height: 600px; background: radial-gradient(circle, #ffb81c14 0%, transparent 70%); top: -250px; left: -200px; animation: drift 20s ease-in-out infinite alternate; }
+    .blob-2 { width: 500px; height: 500px; background: radial-gradient(circle, #ffb81c14 0%, transparent 70%); bottom: -200px; right: -150px; animation: drift 26s ease-in-out infinite alternate-reverse; }
+    .blob-3 { width: 300px; height: 300px; background: radial-gradient(circle, #f4e2a00a 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); animation: drift 32s ease-in-out infinite alternate; }
     @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(50px,40px) scale(1.1); } }
 
     .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 48px 16px 80px; }
@@ -72,8 +76,8 @@
     /* ── Header ── */
     header { text-align: center; margin-bottom: 44px; animation: fadeUp 0.7s ease both; }
     .logo-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px; }
-    .logo-icon { font-size: 2.2rem; filter: drop-shadow(0 0 20px #f59e0b88); animation: pulse-icon 3s ease-in-out infinite; }
-    @keyframes pulse-icon { 0%,100% { filter: drop-shadow(0 0 14px #f59e0b66); } 50% { filter: drop-shadow(0 0 28px #f59e0bcc); } }
+    .logo-icon { font-size: 2.2rem; filter: drop-shadow(0 0 20px #ffb81c88); animation: pulse-icon 3s ease-in-out infinite; }
+    @keyframes pulse-icon { 0%,100% { filter: drop-shadow(0 0 14px #ffb81c66); } 50% { filter: drop-shadow(0 0 28px #ffb81ccc); } }
     h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); font-weight: 800; color: var(--text-hi); letter-spacing: -0.03em; line-height: 1.1; }
     h1 span { color: var(--amber); }
     .subtitle { margin-top: 10px; font-size: 0.8rem; color: var(--text-dim); letter-spacing: 0.14em; text-transform: uppercase; }
@@ -156,7 +160,7 @@
     }
     .mode-pill:hover:not(.active) { border-color: var(--border3); color: var(--text); }
     .mode-pill.active { background: var(--amber-glow); border-color: var(--amber-dim); color: var(--amber); }
-    .mode-pill.active.teal-mode  { background: var(--teal-glow);  border-color: #2dd4bf66; color: var(--teal); }
+    .mode-pill.active.teal-mode  { background: var(--teal-glow);  border-color: #e9a23b66; color: var(--teal); }
 
     /* ── Security Bar ── */
     .security-wrap { margin-bottom: 16px; }
@@ -190,12 +194,14 @@
     .picker-grid::-webkit-scrollbar-thumb:hover { background: var(--amber-dim); }
     .picker-item { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; cursor: pointer; font-size: 0.88rem; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; color: var(--text); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
     .picker-item:hover { border-color: var(--amber-dim); background: var(--amber-glow); transform: scale(1.1); }
+    .picker-item.named { width: auto; padding: 0 9px; font-size: 0.62rem; letter-spacing: 0.04em; }
+    .picker-note { margin-top: 8px; font-size: 0.68rem; color: var(--text-dim); line-height: 1.5; }
     .picker-item.selected { border-color: var(--amber); background: var(--amber-glow); box-shadow: 0 0 10px var(--amber-glow); }
 
     /* ── Decode Detection Badge ── */
     .detection-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500; border: 1px solid; margin-bottom: 12px; animation: fadeUp 0.3s ease both; }
     .detection-badge.aes-gcm     { background: var(--amber-glow); border-color: var(--amber-dim); color: var(--amber); }
-    .detection-badge.aes-gcm-siv { background: var(--teal-glow);  border-color: #2dd4bf66;        color: var(--teal); }
+    .detection-badge.aes-gcm-siv { background: var(--teal-glow);  border-color: #e9a23b66;        color: var(--teal); }
     .detection-badge.base64-aes  { background: var(--cyan-glow);  border-color: var(--cyan-dim);  color: var(--cyan); }
     .detection-badge.plain { background: var(--green-glow); border-color: #4ade8060; color: var(--green); }
     .detection-badge.none { background: #ffffff08; border-color: var(--border2); color: var(--text-dim); }
@@ -239,8 +245,8 @@
 
   <div class="page">
     <header>
-      <div class="logo-row"><span class="logo-icon">🔮</span><h1>Hide a message in <span>plain sight</span></h1></div>
-      <p class="subtitle">Unicode steganography &nbsp;·&nbsp; <span>AES Encryption</span> &nbsp;·&nbsp; Variation Selectors</p>
+      <div class="logo-row"><span class="logo-icon">🐝</span><h1>Nector</h1></div>
+      <p class="subtitle">Sweet secrets, hidden in plain sight &nbsp;·&nbsp; <span>AES-GCM</span></p>
     </header>
 
     <div class="card">
@@ -280,8 +286,10 @@
             <button class="picker-tab" onclick="showPicker('lower', this)">a–z</button>
             <button class="picker-tab" onclick="showPicker('upper', this)">A–Z</button>
             <button class="picker-tab" onclick="showPicker('digit', this)">0–9</button>
+            <button class="picker-tab" onclick="showPicker('invisible', this)">Invisible</button>
           </div>
           <div class="picker-grid" id="picker-grid"></div>
+          <div class="picker-note" id="picker-note"></div>
         </div>
 
         <div class="divider"></div>
@@ -296,12 +304,22 @@
           <span class="mode-label">Mode:</span>
           <button class="mode-pill active" id="mpill-gcm"     onclick="setAesMode('GCM', this)">AES-GCM</button>
           <button class="mode-pill"        id="mpill-gcmsiv"  onclick="setAesMode('GCM_SIV', this)">AES-GCM-SIV</button>
-          <button class="mode-pill"        id="mpill-b64"     onclick="setAesMode('BASE64_GCM', this)">Base64 + AES</button>
         </div>
+
+        <div class="mode-row" style="margin-bottom:10px;">
+          <span class="mode-label">Encode as:</span>
+          <button class="mode-pill active" id="xpill-text" onclick="setXform('text', this)">Text</button>
+          <button class="mode-pill" id="xpill-base64" onclick="setXform('base64', this)">Base64</button>
+          <button class="mode-pill" id="xpill-base32" onclick="setXform('base32', this)">Base32</button>
+          <button class="mode-pill" id="xpill-hex" onclick="setXform('hex', this)">Hex</button>
+          <button class="mode-pill" id="xpill-binary" onclick="setXform('binary', this)">Binary</button>
+          <button class="mode-pill" id="xpill-rot13" onclick="setXform('rot13', this)">ROT13</button>
+          <button class="mode-pill" id="xpill-reverse" onclick="setXform('reverse', this)">Reverse</button>
+          </div>
 
         <!-- Key input + keygen -->
         <div class="key-row">
-          <input id="enc-key" type="password" placeholder="Encryption key (optional — leave empty for none)" oninput="onKeyInput(); onEncodeInput()" />
+          <input id="enc-key" type="password" placeholder="Encryption key (optional - leave empty for none)" oninput="onKeyInput(); onEncodeInput()" />
           <button class="keygen-btn" onclick="generateKey()" data-tip="Generate secure random key">
             <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M11 1a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 1.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM9.5 7.5l-7 7M2.5 12l2 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
@@ -370,7 +388,6 @@
           <button class="mode-pill active" id="dpill-auto"   onclick="setDecMode('auto', this)">Auto</button>
           <button class="mode-pill"        id="dpill-gcm"    onclick="setDecMode('GCM', this)">AES-GCM</button>
           <button class="mode-pill"        id="dpill-gcmsiv" onclick="setDecMode('GCM_SIV', this)">AES-GCM-SIV</button>
-          <button class="mode-pill"        id="dpill-b64"    onclick="setDecMode('BASE64_GCM', this)">Base64+AES</button>
         </div>
 
         <div class="divider"></div>
@@ -389,7 +406,7 @@
 
     <!-- How it works -->
     <div class="how-it-works">
-      <div class="how-title">How it works</div>
+      <div class="how-title">How the hive works</div>
       <div class="how-grid">
         <div class="how-card">
           <div class="how-card-icon">👁️</div>
@@ -399,12 +416,12 @@
         <div class="how-card">
           <div class="how-card-icon">🔐</div>
           <div class="how-card-title">AES Encryption</div>
-          <div class="how-card-desc">Three cipher modes: GCM (authenticated), CBC (classic), CTR (stream). All use AES-256 with SHA-256 key derivation.</div>
+          <div class="how-card-desc">Two authenticated modes: AES-GCM and nonce-misuse resistant AES-GCM-SIV. 256-bit keys derived with SHA-256.</div>
         </div>
         <div class="how-card">
           <div class="how-card-icon">⚡</div>
-          <div class="how-card-title">Base64 + AES</div>
-          <div class="how-card-desc">Double obfuscation: message is Base64-encoded first, then AES encrypted. Decoder auto-detects and strips both layers.</div>
+          <div class="how-card-title">Encoding layers</div>
+          <div class="how-card-desc">Optionally wrap the message in Base64, Base32, Hex, Binary, ROT13 or Reverse first. The decoder reads the layer from the header and undoes it.</div>
         </div>
         <div class="how-card">
           <div class="how-card-icon">🎲</div>
@@ -415,9 +432,8 @@
     </div>
 
     <footer>
-      <a href="https://github.com/paulgb/emoji-encoder" target="_blank" rel="noopener noreferrer">
-        Original concept by paulgb · Python port &amp; web UI by Nivalos
-      </a>
+      <a href="https://nectorium.vercel.app/">nectorium.vercel.app</a><br>
+      <a href="https://github.com/paulgb/emoji-encoder" target="_blank" rel="noopener noreferrer">Original concept by paulgb · Python port &amp; web UI by Nivalos</a>
     </footer>
   </div>
 
@@ -462,206 +478,119 @@
   }
 
   // ══════════════════════════════════════════════════════════════
-  //  MODE MAGIC BYTES  (prepended to ciphertext so decoder knows)
+  //  HEADER BYTE: high nibble = encoding layer, low nibble = cipher
   // ══════════════════════════════════════════════════════════════
-  // 1 byte prefix:
-  //   0x00 = plain text (no encryption)
-  //   0x01 = AES-GCM
-  //   0x02 = AES-CBC
-  //   0x03 = AES-CTR
-  //   0x04 = Base64 + AES-GCM
-  const MAGIC = { PLAIN: 0x00, GCM: 0x01, CBC: 0x02, CTR: 0x03, BASE64_GCM: 0x04 };
-  const MAGIC_INV = Object.fromEntries(Object.entries(MAGIC).map(([k,v]) => [v,k]));
+  const CIPHER = { PLAIN: 0, GCM: 1, GCM_SIV: 5 };
+  const CIPHER_INV = Object.fromEntries(Object.entries(CIPHER).map(([k,v]) => [v,k]));
+  const XFORM = { text: 0, base64: 1, base32: 2, hex: 3, binary: 4, rot13: 5, reverse: 6 };
+  const XFORM_INV = Object.fromEntries(Object.entries(XFORM).map(([k,v]) => [v,k]));
+  // Old messages: 0x04 was "Base64 + AES-GCM". 0x02 / 0x03 (CBC, CTR) are retired.
+  function splitHeader(b) {
+    if (b === 0x04) return { x: 1, c: 1 };
+    return { x: b >> 4, c: b & 15 };
+  }
+
+  const te = s => new TextEncoder().encode(s);
+  const td = b => new TextDecoder('utf-8', { fatal: true }).decode(b);
+  const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const rot13 = b => b.map(c => (c >= 65 && c <= 90) ? (c - 65 + 13) % 26 + 65 : (c >= 97 && c <= 122) ? (c - 97 + 13) % 26 + 97 : c);
+  const XFORMS = {
+    text:    { fwd: b => b, inv: b => b },
+    base64:  { fwd: b => { let s = ''; for (const c of b) s += String.fromCharCode(c); return te(btoa(s)); },
+               inv: b => Uint8Array.from(atob(td(b)), c => c.charCodeAt(0)) },
+    base32:  { fwd: b => { let bits = '', out = ''; for (const c of b) bits += c.toString(2).padStart(8, '0');
+                 for (let i = 0; i < bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5).padEnd(5, '0'), 2)];
+                 return te(out); },
+               inv: b => { let bits = ''; for (const ch of td(b)) bits += B32.indexOf(ch).toString(2).padStart(5, '0');
+                 const out = []; for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+                 return Uint8Array.from(out); } },
+    hex:     { fwd: b => te([...b].map(c => c.toString(16).padStart(2, '0')).join('')),
+               inv: b => Uint8Array.from(td(b).match(/../g) || [], h => parseInt(h, 16)) },
+    binary:  { fwd: b => te([...b].map(c => c.toString(2).padStart(8, '0')).join('')),
+               inv: b => Uint8Array.from(td(b).match(/.{8}/g) || [], x => parseInt(x, 2)) },
+    rot13:   { fwd: rot13, inv: rot13 },
+    reverse: { fwd: b => Uint8Array.from(b).reverse(), inv: b => Uint8Array.from(b).reverse() },
+  };
 
   // ══════════════════════════════════════════════════════════════
-  //  AES KEY DERIVATION
+  //  AES-GCM and AES-GCM-SIV  (iv/nonce + ciphertext + tag)
   // ══════════════════════════════════════════════════════════════
-  async function deriveKey(keyStr, algo) {
-    const raw = new TextEncoder().encode(keyStr);
-    const hash = await crypto.subtle.digest('SHA-256', raw);
-    return crypto.subtle.importKey('raw', hash, { name: algo }, false, ['encrypt','decrypt']);
+  async function keyBytes(keyStr) { return new Uint8Array(await crypto.subtle.digest('SHA-256', te(keyStr))); }
+  async function gcmKey(keyStr) { return crypto.subtle.importKey('raw', await keyBytes(keyStr), { name: 'AES-GCM' }, false, ['encrypt','decrypt']); }
+  let sivLib = null;
+  async function loadSiv() {
+    if (!sivLib) {
+      try { sivLib = await import('https://esm.sh/@noble/ciphers@1.3.0/aes'); }
+      catch { throw new Error('Could not load the AES-GCM-SIV library. Check your connection or use AES-GCM.'); }
+    }
+    return sivLib.gcmsiv;
+  }
+
+  async function cipherEncrypt(body, keyStr, cipher) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    let ct;
+    if (cipher === 'GCM_SIV') ct = (await loadSiv())(await keyBytes(keyStr), iv).encrypt(body);
+    else ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await gcmKey(keyStr), body));
+    const out = new Uint8Array(12 + ct.length);
+    out.set(iv); out.set(ct, 12);
+    return out;
+  }
+  async function cipherDecrypt(payload, keyStr, cipher) {
+    if (payload.length < 12 + 16) throw new Error('Data too short to decrypt.');
+    const iv = payload.slice(0, 12), ct = payload.slice(12);
+    if (cipher === 'GCM_SIV') return new Uint8Array((await loadSiv())(await keyBytes(keyStr), iv).decrypt(ct));
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await gcmKey(keyStr), ct));
   }
 
   // ══════════════════════════════════════════════════════════════
-  //  AES ENCRYPT
+  //  HIDING (spread keeps byte order: one consecutive chunk per carrier char)
   // ══════════════════════════════════════════════════════════════
-  async function aesEncrypt(dataBytes, keyStr, mode) {
-    if (mode === 'GCM') {
-      const key = await deriveKey(keyStr, 'AES-GCM');
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, dataBytes));
-      const out = new Uint8Array(1 + iv.length + ct.length);
-      out[0] = MAGIC.GCM;
-      out.set(iv, 1);
-      out.set(ct, 1 + iv.length);
-      return out;
-    }
-    if (mode === 'CBC') {
-      const key = await deriveKey(keyStr, 'AES-CBC');
-      const iv = crypto.getRandomValues(new Uint8Array(16));
-      // PKCS7 pad
-      const padLen = 16 - (dataBytes.length % 16);
-      const padded = new Uint8Array(dataBytes.length + padLen);
-      padded.set(dataBytes);
-      padded.fill(padLen, dataBytes.length);
-      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, key, padded));
-      const out = new Uint8Array(1 + iv.length + ct.length);
-      out[0] = MAGIC.CBC;
-      out.set(iv, 1);
-      out.set(ct, 1 + iv.length);
-      return out;
-    }
-    if (mode === 'CTR') {
-      const key = await deriveKey(keyStr, 'AES-CTR');
-      const counter = crypto.getRandomValues(new Uint8Array(16));
-      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CTR', counter, length: 64 }, key, dataBytes));
-      const out = new Uint8Array(1 + counter.length + ct.length);
-      out[0] = MAGIC.CTR;
-      out.set(counter, 1);
-      out.set(ct, 1 + counter.length);
-      return out;
-    }
-    if (mode === 'BASE64_GCM') {
-      // Base64-encode first, then AES-GCM
-      const b64str = btoa(String.fromCharCode(...dataBytes));
-      const b64bytes = new TextEncoder().encode(b64str);
-      const key = await deriveKey(keyStr, 'AES-GCM');
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, b64bytes));
-      const out = new Uint8Array(1 + iv.length + ct.length);
-      out[0] = MAGIC.BASE64_GCM;
-      out.set(iv, 1);
-      out.set(ct, 1 + iv.length);
-      return out;
-    }
-    throw new Error('Unknown mode: ' + mode);
+  function clusters(s) {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map(x => x.segment);
+    return [...s];
+  }
+  function hide(clean, bytes, spread) {
+    const hidden = [...bytes].map(toVariationSelector);
+    const chars = clusters(clean);
+    if (!spread || chars.length < 2) return clean + hidden.join('');
+    const n = chars.length, base = Math.floor(hidden.length / n), extra = hidden.length % n;
+    let pos = 0, out = '';
+    chars.forEach((ch, i) => {
+      const take = base + (i < extra ? 1 : 0);
+      out += ch + hidden.slice(pos, pos + take).join('');
+      pos += take;
+    });
+    return out;
   }
 
-  // ══════════════════════════════════════════════════════════════
-  //  AES DECRYPT
-  // ══════════════════════════════════════════════════════════════
-  async function aesDecrypt(allBytes, keyStr, forcedMode) {
-    if (allBytes.length < 2) throw new Error('Data too short to decrypt.');
-
-    let modeByte = allBytes[0];
-    let modeName = MAGIC_INV[modeByte];
-
-    if (forcedMode && forcedMode !== 'auto') {
-      modeName = forcedMode;
-      modeByte = MAGIC[forcedMode];
-      // treat all bytes as payload (no magic prefix for forced mode)
-    }
-
-    if (!modeName) throw new Error(`Unknown encryption magic byte: 0x${modeByte.toString(16)}`);
-
-    const payload = forcedMode && forcedMode !== 'auto' ? allBytes : allBytes.slice(1);
-
-    if (modeName === 'PLAIN') return new TextDecoder().decode(payload);
-
-    if (modeName === 'GCM') {
-      if (payload.length < 12) throw new Error('Data too short for AES-GCM.');
-      const key = await deriveKey(keyStr, 'AES-GCM');
-      const iv = payload.slice(0, 12);
-      const ct = payload.slice(12);
-      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
-      return new TextDecoder('utf-8', { fatal: true }).decode(pt);
-    }
-    if (modeName === 'CBC') {
-      if (payload.length < 16) throw new Error('Data too short for AES-CBC.');
-      const key = await deriveKey(keyStr, 'AES-CBC');
-      const iv = payload.slice(0, 16);
-      const ct = payload.slice(16);
-      const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, key, ct));
-      // Remove PKCS7 padding
-      const padLen = pt[pt.length - 1];
-      return new TextDecoder('utf-8', { fatal: true }).decode(pt.slice(0, pt.length - padLen));
-    }
-    if (modeName === 'CTR') {
-      if (payload.length < 16) throw new Error('Data too short for AES-CTR.');
-      const key = await deriveKey(keyStr, 'AES-CTR');
-      const counter = payload.slice(0, 16);
-      const ct = payload.slice(16);
-      const pt = await crypto.subtle.decrypt({ name: 'AES-CTR', counter, length: 64 }, key, ct);
-      return new TextDecoder('utf-8', { fatal: true }).decode(pt);
-    }
-    if (modeName === 'BASE64_GCM') {
-      if (payload.length < 12) throw new Error('Data too short for Base64+AES.');
-      const key = await deriveKey(keyStr, 'AES-GCM');
-      const iv = payload.slice(0, 12);
-      const ct = payload.slice(12);
-      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
-      const b64str = new TextDecoder().decode(pt);
-      const decoded = atob(b64str);
-      return decoded;
-    }
-    throw new Error('Unhandled mode: ' + modeName);
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  //  STEGANOGRAPHY ENCODE / DECODE
-  // ══════════════════════════════════════════════════════════════
-  async function encode(carrier, text, keyStr, mode, spread) {
+  async function encode(carrier, text, keyStr, cipher, xform, spread) {
     const clean = stripVS(carrier);
     if (!clean) throw new Error('Carrier has no visible characters.');
-
-    let bytes = new TextEncoder().encode(text);
-
-    if (keyStr) {
-      bytes = await aesEncrypt(bytes, keyStr, mode);
-    } else {
-      // prepend PLAIN magic
-      const full = new Uint8Array(1 + bytes.length);
-      full[0] = MAGIC.PLAIN;
-      full.set(bytes, 1);
-      bytes = full;
-    }
-
-    if (spread && clean.length > 1) {
-      // distribute bytes across visible chars
-      const chars = [...clean];
-      let result = '';
-      for (let i = 0; i < chars.length; i++) {
-        result += chars[i];
-        for (let j = i; j < bytes.length; j += chars.length) {
-          result += toVariationSelector(bytes[j]);
-        }
-      }
-      return result;
-    } else {
-      let result = clean;
-      for (const b of bytes) result += toVariationSelector(b);
-      return result;
-    }
+    const body = XFORMS[xform].fwd(te(text));
+    const hdr = (XFORM[xform] << 4) | (keyStr ? CIPHER[cipher] : 0);
+    const rest = keyStr ? await cipherEncrypt(body, keyStr, cipher) : body;
+    const bytes = new Uint8Array(1 + rest.length);
+    bytes[0] = hdr; bytes.set(rest, 1);
+    return hide(clean, bytes, spread);
   }
 
-  async function decode(text, keyStr, forcedMode) {
+  async function decode(text, keyStr, forcedCipher) {
     const bytes = extractBytes(text);
-    if (bytes.length === 0) return { text: '', mode: null };
-
-    // auto-detect
-    const magic = bytes[0];
-    const modeName = MAGIC_INV[magic];
-    const detectedMode = forcedMode && forcedMode !== 'auto' ? forcedMode : modeName;
-
-    if (!keyStr) {
-      // no key — if magic says plain, just decode; otherwise warn
-      if (magic === MAGIC.PLAIN) {
-        return { text: new TextDecoder().decode(bytes.slice(1)), mode: 'PLAIN' };
-      }
-      // try to decode raw (legacy / unknown)
-      try {
-        return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), mode: 'PLAIN' };
-      } catch {
-        return { text: new TextDecoder().decode(bytes), mode: 'PLAIN' };
-      }
+    if (bytes.length === 0) return { text: '', mode: null, xform: null };
+    const { x, c } = splitHeader(bytes[0]);
+    const xform = XFORM_INV[x];
+    if (!xform) throw new Error('Unknown encoding layer in header. The data may be corrupt.');
+    let cipher = CIPHER_INV[c];
+    if (forcedCipher && forcedCipher !== 'auto') cipher = forcedCipher;
+    if (!cipher) throw new Error('Unknown or retired cipher in header (CBC and CTR were removed).');
+    let body = bytes.slice(1);
+    if (cipher !== 'PLAIN') {
+      if (!keyStr) throw new Error('This message is encrypted. Enter the key to read it.');
+      try { body = await cipherDecrypt(body, keyStr, cipher); }
+      catch (e) { throw new Error('Decryption failed. Incorrect key or corrupted data.'); }
     }
-
-    try {
-      const result = await aesDecrypt(bytes, keyStr, forcedMode && forcedMode !== 'auto' ? forcedMode : null);
-      return { text: result, mode: detectedMode };
-    } catch (e) {
-      throw new Error('Decryption failed. Incorrect key or corrupted data. (' + e.message + ')');
-    }
+    try { return { text: td(XFORMS[xform].inv(body)), mode: cipher, xform }; }
+    catch { throw new Error('Could not undo the ' + xform + ' layer. The data may be corrupt.'); }
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -713,12 +642,12 @@
     s = Math.min(100, s);
 
     let label, color;
-    if (s <= 10)      { label = '🔓 Trivial — don\'t use this'; color = '#f87171'; }
+    if (s <= 10)      { label = '🔓 Trivial - don\'t use this'; color = '#f87171'; }
     else if (s <= 25) { label = '⚠️ Very weak'; color = '#f87171'; }
     else if (s <= 45) { label = '🟠 Weak'; color = '#fb923c'; }
     else if (s <= 60) { label = '🟡 Fair'; color = '#fbbf24'; }
     else if (s <= 80) { label = '🟢 Strong'; color = '#4ade80'; }
-    else              { label = '🔒 Excellent'; color = '#22d3ee'; }
+    else              { label = '🔒 Excellent'; color = '#f4e2a0'; }
     return { score: s, label, color };
   }
 
@@ -739,34 +668,46 @@
   }
 
   // ══════════════════════════════════════════════════════════════
-  //  AES MODE STATE
+  //  MODE STATE
   // ══════════════════════════════════════════════════════════════
   let currentAesMode = 'GCM';
   let currentDecMode = 'auto';
+  let currentXform = 'text';
 
   const MODE_INFO = {
-    GCM:        { label: 'AES-GCM', desc: 'Authenticated encryption. Tamper-proof — decryption fails if data is modified. Recommended.', cls: '' },
-    CBC:        { label: 'AES-CBC', desc: 'Classic block cipher mode. Widely compatible. Requires PKCS7 padding.', cls: 'cyan-mode' },
-    CTR:        { label: 'AES-CTR', desc: 'Counter mode — turns AES into a stream cipher. Fast. No padding needed.', cls: 'violet-mode' },
-    BASE64_GCM: { label: 'Base64 + AES-GCM', desc: 'Message is Base64-encoded first, then AES-GCM encrypted. Extra obfuscation layer.', cls: 'cyan-mode' },
+    GCM:     { label: 'AES-GCM', desc: 'Authenticated encryption. Decryption fails if the data was changed. Recommended.' },
+    GCM_SIV: { label: 'AES-GCM-SIV', desc: 'Authenticated and nonce-misuse resistant. Safer if a nonce is ever reused. Loads a small library on first use.' },
+  };
+  const XFORM_INFO = {
+    text: 'No encoding layer.', base64: 'Base64 adds about 33% to the hidden size.', base32: 'Base32 adds about 60% to the hidden size.',
+    hex: 'Hex doubles the hidden size.', binary: 'Binary makes the hidden size 8x larger.', rot13: 'ROT13 shifts letters only. Obfuscation, not security.',
+    reverse: 'Reverses the byte order. Obfuscation, not security.',
   };
 
   function setAesMode(mode, btn) {
     currentAesMode = mode;
-    document.querySelectorAll('.mode-pill[id^="mpill-"]').forEach(p => { p.classList.remove('active','cyan-mode','violet-mode'); });
-    const info = MODE_INFO[mode];
+    document.querySelectorAll('.mode-pill[id^="mpill-"]').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
-    if (info.cls) btn.classList.add(info.cls);
-    document.getElementById('enc-mode-badge').textContent = info.label;
+    document.getElementById('enc-mode-badge').textContent = MODE_INFO[mode].label;
     const infoBox = document.getElementById('mode-info');
-    infoBox.textContent = '🛡 ' + info.desc;
+    infoBox.textContent = MODE_INFO[mode].desc;
+    infoBox.style.display = 'block';
+    onEncodeInput();
+  }
+
+  function setXform(x, btn) {
+    currentXform = x;
+    document.querySelectorAll('.mode-pill[id^="xpill-"]').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const infoBox = document.getElementById('mode-info');
+    infoBox.textContent = XFORM_INFO[x];
     infoBox.style.display = 'block';
     onEncodeInput();
   }
 
   function setDecMode(mode, btn) {
     currentDecMode = mode;
-    document.querySelectorAll('.mode-pill[id^="dpill-"]').forEach(p => { p.classList.remove('active','cyan-mode','violet-mode'); });
+    document.querySelectorAll('.mode-pill[id^="dpill-"]').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     onDecodeInput();
   }
@@ -774,18 +715,25 @@
   // ══════════════════════════════════════════════════════════════
   //  PICKER
   // ══════════════════════════════════════════════════════════════
+  const INVISIBLE = {
+    '\u200B': 'ZWSP', '\u200C': 'ZWNJ', '\u200D': 'ZWJ', '\u2060': 'Word joiner', '\uFEFF': 'BOM',
+    '\u00AD': 'Soft hyphen', '\u2800': 'Braille blank', '\u3164': 'Hangul filler', '\u115F': 'Hangul lead filler',
+    '\u034F': 'CGJ', '\u2062': 'Invisible times', '\u2063': 'Invisible sep', '\u200E': 'LRM', '\u200F': 'RLM',
+  };
   const PICKERS = {
     emoji: [
+      '🐝','🍯','🌻','🐞','🦋','🌼','🌷','🌸','🍀','🌿',
       '😀','😂','🥰','😎','🤔','😅','😏','🥹','😤','🤯',
       '👍','👎','👏','🤝','🙌','🫶','🎉','🎂','🔥','💯',
       '🚀','👀','💀','🎯','🏆','💎','🍕','🍔','🌮','🍜',
-      '🍣','🍩','🍺','☕','🌈','🌞','🌙','⭐','🌊','🍀',
-      '🌸','🐶','🐱','🦊','🐼','🦁','🐧','🦋','🐢','🔮',
-      '💡','🎸','📱','📦','🗡️','🕵️','🌀','🔑','💌','🛸',
+      '🍣','🍩','🍺','☕','🌈','🌞','🌙','⭐','🌊','🐶',
+      '🐱','🦊','🐼','🦁','🐧','🐢','🔮','💡','🎸','📱',
+      '📦','🗡️','🕵️','🌀','🔑','💌','🛸',
     ],
     lower: [...'abcdefghijklmnopqrstuvwxyz'],
     upper: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
     digit: [...'0123456789'],
+    invisible: Object.keys(INVISIBLE),
   };
   PICKERS.all = [...PICKERS.emoji, ...PICKERS.lower, ...PICKERS.upper, ...PICKERS.digit];
 
@@ -794,6 +742,8 @@
     currentPickerKey = key;
     document.querySelectorAll('.picker-tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
+    document.getElementById('picker-note').textContent = key === 'invisible'
+      ? 'Invisible carriers look empty once chosen. Some apps strip certain invisible characters, so test where you plan to paste.' : '';
     renderPicker();
   }
 
@@ -803,12 +753,13 @@
     const query   = document.getElementById('picker-search').value.toLowerCase();
     grid.innerHTML = '';
     let items = PICKERS[currentPickerKey];
-    if (query) items = items.filter(i => i.toLowerCase().includes(query));
+    if (query) items = items.filter(i => i.toLowerCase().includes(query) || (INVISIBLE[i] || '').toLowerCase().includes(query));
     items.forEach(item => {
       const btn = document.createElement('button');
-      btn.className = 'picker-item' + (item === carrier ? ' selected' : '');
-      btn.textContent = item;
-      btn.title = `Use "${item}" as carrier`;
+      const name = INVISIBLE[item];
+      btn.className = 'picker-item' + (name ? ' named' : '') + (item === carrier ? ' selected' : '');
+      btn.textContent = name || item;
+      btn.title = name ? `Use ${name} (U+${item.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}) as carrier` : `Use "${item}" as carrier`;
       btn.onclick = () => { document.getElementById('enc-carrier').value = item; renderPicker(); onEncodeInput(); };
       grid.appendChild(btn);
     });
@@ -846,22 +797,20 @@
     ).join('');
   }
 
-  function showDetectionBadge(detectedMode) {
+  function showDetectionBadge(hdr) {
     const wrap = document.getElementById('dec-detection-wrap');
-    if (!detectedMode) { wrap.innerHTML = ''; return; }
-
-    const BADGE_MAP = {
-      PLAIN:       { cls: 'plain',     icon: '✓', text: 'Plain text — no encryption detected' },
-      GCM:         { cls: 'aes-gcm',   icon: '🔐', text: 'AES-256-GCM detected' },
-      CBC:         { cls: 'aes-cbc',   icon: '🔐', text: 'AES-256-CBC detected' },
-      CTR:         { cls: 'aes-ctr',   icon: '🔐', text: 'AES-256-CTR detected' },
-      BASE64_GCM:  { cls: 'base64-aes',icon: '⚡', text: 'Base64 + AES-GCM detected' },
-    };
-    const b = BADGE_MAP[detectedMode] || { cls: 'none', icon: '?', text: 'Unknown format' };
-    wrap.innerHTML = `<div class="detection-badge ${b.cls}" style="margin-bottom:10px;">${b.icon} ${b.text}</div>`;
-
     const hint = document.getElementById('dec-key-hint');
-    if (detectedMode !== 'PLAIN') {
+    if (!hdr) { wrap.innerHTML = ''; hint.style.display = 'none'; return; }
+    const cipher = CIPHER_INV[hdr.c], xform = XFORM_INV[hdr.x];
+    const MAP = {
+      PLAIN:   { cls: 'plain',       text: 'Plain text, no encryption' },
+      GCM:     { cls: 'aes-gcm',     text: 'AES-256-GCM detected' },
+      GCM_SIV: { cls: 'aes-gcm-siv', text: 'AES-256-GCM-SIV detected' },
+    };
+    const b = MAP[cipher] || { cls: 'none', text: 'Unknown or retired cipher' };
+    const layer = xform && xform !== 'text' ? ' + ' + xform + ' layer' : '';
+    wrap.innerHTML = `<div class="detection-badge ${b.cls}" style="margin-bottom:10px;">${b.text}${layer}</div>`;
+    if (cipher !== 'PLAIN') {
       hint.textContent = 'required';
       hint.style.display = 'inline';
       hint.style.background = 'var(--red-glow)';
@@ -889,14 +838,14 @@
     renderPicker();
     showError('enc-error', '');
 
-    if (!carrier.trim()) {
+    if (!stripVS(carrier)) {
       setOutput('enc-output', 'Encoded text will appear here…', true);
       setStats('enc-stats', []);
       document.getElementById('enc-copy-btn').classList.remove('visible');
       return;
     }
     try {
-      const result  = await encode(carrier, message, key, currentAesMode, spread);
+      const result  = await encode(carrier, message, key, currentAesMode, currentXform, spread);
       setOutput('enc-output', result, false);
       const hidden  = countHiddenBytes(result);
       const visible = visibleLength(result);
@@ -905,7 +854,8 @@
         ['visible', visible],
         ['hidden bytes', hidden],
         ['mode', isEnc ? MODE_INFO[currentAesMode].label : 'plain', isEnc ? 'cyan' : ''],
-        ['spread', spread ? 'on' : 'off'],
+        ['encoding', currentXform],
+        ['spread', spread ? (visibleLength(carrier) > 1 ? 'on' : 'needs 2+ carrier chars') : 'off'],
       ]);
       document.getElementById('enc-copy-btn').classList.add('visible');
     } catch (e) {
@@ -938,18 +888,11 @@
       return;
     }
 
-    // Detect mode from bytes
     const rawBytes = extractBytes(text);
-    if (rawBytes.length > 0) {
-      const magic = rawBytes[0];
-      const detectedName = MAGIC_INV[magic] || null;
-      showDetectionBadge(detectedName);
-    } else {
-      showDetectionBadge(null);
-    }
+    showDetectionBadge(rawBytes.length ? splitHeader(rawBytes[0]) : null);
 
     try {
-      const { text: result, mode } = await decode(text, key, currentDecMode);
+      const { text: result, mode, xform } = await decode(text, key, currentDecMode);
       const hidden = countHiddenBytes(text);
 
       if (result) {
@@ -957,7 +900,8 @@
         setStats('dec-stats', [
           ['hidden bytes', hidden],
           ['message length', result.length],
-          ['mode', mode ? (mode === 'PLAIN' ? 'plain' : MODE_INFO[mode]?.label || mode) : '—', 'cyan'],
+          ['mode', mode === 'PLAIN' ? 'plain' : (MODE_INFO[mode]?.label || mode), 'cyan'],
+          ['encoding', xform || 'text'],
         ]);
         document.getElementById('dec-copy-btn').classList.add('visible');
       } else {

@@ -1,5 +1,5 @@
 """
-main.py — Command-line interface for the emoji encoder.
+main.py - Command-line interface for the emoji encoder.
 
 Supports AES-256-GCM, AES-256-CBC, AES-256-CTR, and Base64+AES encryption modes.
 """
@@ -51,8 +51,8 @@ BANNER = r"""
  | _| | '_ / _ \| || |   |  _| | '_ \ / __/ _ \ / _` |/ _ \ '__|
  |___||_| \___/ |_||_|   |_____|_| |_|\___\___/ \__,_|\___/_|
 
-      Hide secret messages inside any character or phrase.
-      AES-256-GCM / CBC / CTR · Base64+AES · Key Generator
+      Nector: hide secret messages inside any character or phrase.
+      AES-256 modes · Key Generator
 """
 
 def print_banner():     print(magenta(BANNER))
@@ -180,7 +180,7 @@ def choose_mode() -> EncMode:
     print(bold("  Choose encryption mode:"))
     print_separator()
     options = [
-        (EncMode.GCM,        "AES-256-GCM    (authenticated, tamper-proof — recommended)"),
+        (EncMode.GCM,        "AES-256-GCM    (authenticated, tamper-proof - recommended)"),
         (EncMode.CBC,        "AES-256-CBC    (classic block cipher, PKCS7 padded)"),
         (EncMode.CTR,        "AES-256-CTR    (stream cipher, fastest)"),
         (EncMode.BASE64_GCM, "Base64+AES-GCM (double obfuscation layer)"),
@@ -418,4 +418,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-            

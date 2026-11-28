@@ -1,12 +1,12 @@
 """
-encoding.py — Core steganography + cryptography logic for the emoji encoder.
+encoding.py - Core steganography + cryptography logic for the emoji encoder.
 
 Encryption modes (stored as a 1-byte magic prefix in the hidden payload):
-  0x00  PLAIN       — no encryption, raw UTF-8
-  0x01  GCM         — AES-256-GCM   (authenticated; recommended)
-  0x02  CBC         — AES-256-CBC   (PKCS7 padding)
-  0x03  CTR         — AES-256-CTR   (stream cipher mode)
-  0x04  BASE64_GCM  — Base64-encode first, then AES-256-GCM
+  0x00  PLAIN       - no encryption, raw UTF-8
+  0x01  GCM         - AES-256-GCM   (authenticated; recommended)
+  0x02  CBC         - AES-256-CBC   (PKCS7 padding)
+  0x03  CTR         - AES-256-CTR   (stream cipher mode)
+  0x04  BASE64_GCM  - Base64-encode first, then AES-256-GCM
 
 All AES modes derive a 256-bit key from the password via SHA-256.
 IVs / counters are prepended to the ciphertext and are randomly generated.
@@ -21,6 +21,7 @@ import base64
 import hashlib
 import os
 import struct
+import unicodedata
 from enum import IntEnum
 from typing import Optional
 
@@ -79,6 +80,22 @@ def from_variation_selector(code_point: int) -> Optional[int]:
 
 def _strip_vs(text: str) -> str:
     return "".join(c for c in text if from_variation_selector(ord(c)) is None)
+
+
+def _split_clusters(text: str) -> list[str]:
+    """Split into rough grapheme clusters so spread never cuts an emoji in half."""
+    out: list[str] = []
+    join_next = False
+    for ch in text:
+        cp = ord(ch)
+        joins = (unicodedata.category(ch).startswith("M") or cp == 0x200D
+                 or 0x1F3FB <= cp <= 0x1F3FF)
+        if out and (join_next or joins):
+            out[-1] += ch
+        else:
+            out.append(ch)
+        join_next = cp == 0x200D
+    return out
 
 
 def _extract_bytes(text: str) -> bytes:
@@ -277,8 +294,8 @@ def encode_spread(
     mode: EncMode = EncMode.GCM,
 ) -> str:
     """
-    Like *encode*, but distributes the hidden bytes evenly across every
-    character of *carrier* for reduced detectability.
+    Like *encode*, but splits the hidden bytes into consecutive chunks, one chunk
+    after each character of *carrier*. Byte order is preserved so decode works.
     """
     clean = _strip_vs(carrier)
     if not clean:
@@ -293,12 +310,14 @@ def encode_spread(
     else:
         payload = bytes([EncMode.PLAIN]) + data
 
-    chars = list(clean)
-    result = ""
+    chars = _split_clusters(clean)
+    n = len(chars)
+    base, extra = divmod(len(payload), n)
+    result, pos = "", 0
     for i, ch in enumerate(chars):
-        result += ch
-        for j in range(i, len(payload), len(chars)):
-            result += to_variation_selector(payload[j])
+        take = base + (1 if i < extra else 0)
+        result += ch + "".join(to_variation_selector(b) for b in payload[pos:pos + take])
+        pos += take
     return result
 
 
@@ -368,4 +387,3 @@ def count_hidden_bytes(text: str) -> int:
 
 def visible_length(text: str) -> int:
     return sum(1 for c in text if from_variation_selector(ord(c)) is None)
-  
