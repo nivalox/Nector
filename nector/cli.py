@@ -9,7 +9,7 @@ from . import carriers
 from .ciphers import LABELS, Cipher
 from .keys import generate_key, key_strength
 from .layers import Layer
-from .stego import decode, encode, hidden_count, peek, visible_length
+from .stego import decode, encode_checked, hidden_count, peek, visible_length
 
 CIPHER_NAMES = {"gcm": Cipher.GCM, "gcm-siv": Cipher.GCM_SIV}
 LAYER_NAMES = {l.name.lower(): l for l in Layer}
@@ -53,9 +53,11 @@ def choose(title: str, options: dict, default: str) -> str:
     return value if value in options else default
 
 
-def show_encoded(result: str) -> None:
+def show_encoded(enc) -> None:
+    result = enc.text
     print(f"\n  {result}\n")
-    print(f"  {visible_length(result)} visible, {hidden_count(result)} hidden characters\n")
+    check = "fixed: " + ", ".join(enc.fixes) if enc.fixes else "passed"
+    print(f"  {visible_length(result)} visible, {hidden_count(result)} hidden characters, check {check}\n")
 
 
 def interactive_encode() -> None:
@@ -74,7 +76,7 @@ def interactive_encode() -> None:
         print(f"  Strength: {label} ({score}/100)")
         cipher = CIPHER_NAMES[choose("Cipher", CIPHER_NAMES, "gcm")]
     try:
-        show_encoded(encode(carrier, message, key, cipher, layer, spread))
+        show_encoded(encode_checked(carrier, message, key, cipher, layer, spread))
     except Exception as e:
         print(f"\n  Error: {e}")
 
@@ -149,9 +151,9 @@ def main() -> None:
     args = build_parser().parse_args()
     try:
         if args.command == "encode":
-            out = encode(args.carrier, args.message, args.key, CIPHER_NAMES[args.cipher],
-                         LAYER_NAMES[args.layer], args.spread)
-            print(out) if args.raw else show_encoded(out)
+            out = encode_checked(args.carrier, args.message, args.key, CIPHER_NAMES[args.cipher],
+                                 LAYER_NAMES[args.layer], args.spread)
+            print(out.text) if args.raw else show_encoded(out)
         elif args.command == "decode":
             text = args.text if args.text is not None else sys.stdin.read()
             show_decoded(text, args.key, CIPHER_NAMES.get(args.cipher), args.raw)

@@ -52,7 +52,7 @@ function splitHeader(b) {
 }
 
 const te = s => new TextEncoder().encode(s);
-const td = b => new TextDecoder('utf-8', { fatal: true }).decode(b);
+const td = b => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b);  // ignoreBOM keeps a leading U+FEFF
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 async function pipe(b, Stream) {
   const s = new Blob([b]).stream().pipeThrough(new Stream('deflate-raw'));
@@ -163,3 +163,27 @@ async function decode(text, keyStr, forcedCipher) {
 }
 
 
+
+// ══════════════════════════════════════════════════════════════
+//  VERIFIED ENCODE: decode the result and compare it to the input
+// ══════════════════════════════════════════════════════════════
+// Lone surrogates cannot be written as UTF-8, so they would silently turn into U+FFFD.
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+function sanitizeText(t) {
+  const fixed = t.replace(LONE_SURROGATE, '\uFFFD');
+  return { text: fixed, fixes: fixed === t ? [] : ['broken characters replaced with U+FFFD'] };
+}
+
+async function encodeChecked(carrier, text, keyStr, cipher, xform, spread) {
+  let out = await encode(carrier, text, keyStr, cipher, xform, spread);
+  let back = await decode(out, keyStr, 'auto');
+  if (back.text === text) return { out, fixes: [], verified: true };
+
+  const { text: repaired, fixes } = sanitizeText(text);
+  if (repaired !== text) {
+    out = await encode(carrier, repaired, keyStr, cipher, xform, spread);
+    back = await decode(out, keyStr, 'auto');
+    if (back.text === repaired) return { out, fixes, verified: true };
+  }
+  throw new Error('Check failed: the encoded text does not decode back to your message, so no output was made.');
+}

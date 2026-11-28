@@ -1,6 +1,6 @@
 import unittest
 
-from nector import Cipher, Layer, decode, encode, generate_key, has_hidden_data, hidden_count, key_strength, peek, visible_length
+from nector import encode_checked, Cipher, Layer, decode, encode, generate_key, has_hidden_data, hidden_count, key_strength, peek, visible_length
 from nector.carriers import INVISIBLE
 from nector.stego import byte_to_vs, extract_bytes, vs_to_byte
 
@@ -117,6 +117,25 @@ class Compression(unittest.TestCase):
         out = encode("x", "hi", layer=Layer.DEFLATE)
         self.assertEqual(peek(out), (0, 0))
         self.assertEqual(decode(out).text, "hi")
+
+
+class Checked(unittest.TestCase):
+    NASTY = ["line1\nline2\n\nline4", "a\r\nb\rc", "wait \u2014 what \u2013 ok \u2026 \u201cq\u201d", "tab\there\x00nul",
+             "\ufeffstarts with a bom", "heart \u2764\ufe0f", "x\u2028y\u2029z"]
+
+    def test_newlines_dashes_and_friends(self):
+        for text in self.NASTY:
+            for layer in Layer:
+                for key in (None, KEY):
+                    with self.subTest(text=repr(text[:12]), layer=layer.name, key=bool(key)):
+                        res = encode_checked("\U0001F41D", text, key, layer=layer, spread=True)
+                        self.assertEqual(res.fixes, [])
+                        self.assertEqual(decode(res.text, key).text, text)
+
+    def test_broken_surrogate_is_repaired(self):
+        res = encode_checked("x", "bad \ud800 char")
+        self.assertEqual(len(res.fixes), 1)
+        self.assertEqual(decode(res.text).text, "bad \ufffd char")
 
 
 class Keys(unittest.TestCase):

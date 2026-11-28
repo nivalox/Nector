@@ -1,6 +1,6 @@
 # Nector 🐝
 
-Current version: v0.1.2 (shown on the site too, so you can tell when Vercel has picked up a new deploy).
+Current version: v0.1.3 (shown on the site too, so you can tell when Vercel has picked up a new deploy).
 
 Hide a message inside a single emoji (or any text) so it looks like nothing happened. Paste it somewhere, someone with the decoder pulls the message back out.
 
@@ -21,6 +21,7 @@ The first hidden byte is a small header that says which encoding layer and which
 - **Encryption:** AES-256-GCM, or AES-256-GCM-SIV if you want something that holds up better if a nonce ever gets reused. Both are authenticated, so a wrong key or edited text fails instead of giving you garbage. I removed CBC and CTR on purpose, no unauthenticated modes.
 - **Encoding layers:** Base64, Base32, Hex, Binary, ROT13, Reverse, and Compress. Compress runs deflate on the message first and only keeps it if the result is actually shorter. Everything else makes the hidden part longer, so use those for obfuscation, not for anything serious.
 - **Carriers:** a picker with emoji, letters, digits and a bunch of invisible characters (ZWSP, Braille blank, Hangul filler and friends). If you pick an invisible carrier the whole thing looks empty.
+- **Self check:** every encode gets decoded straight back and compared to what you typed. If they don't match it tries to repair the input (broken surrogate characters become the replacement character) and if that still doesn't match it refuses to give you output instead of handing you something that won't decode.
 - **Key generator** and a strength meter.
 - A web app and a command line tool that read each other's messages.
 

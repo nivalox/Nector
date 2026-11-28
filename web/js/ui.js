@@ -251,7 +251,7 @@ async function _doEncode() {
     return;
   }
   try {
-    const result  = await encode(carrier, message, key, currentAesMode, currentXform, spread);
+    const { out: result, fixes } = await encodeChecked(carrier, message, key, currentAesMode, currentXform, spread);
     setOutput('enc-output', result, false);
     const hidden  = countHiddenBytes(result);
     const visible = visibleLength(result);
@@ -261,6 +261,7 @@ async function _doEncode() {
       ['hidden bytes', hidden],
       ['mode', isEnc ? MODE_INFO[currentAesMode].label : 'plain', isEnc ? 'cyan' : ''],
       ['encoding', encode.lastLayer || currentXform],
+        ['check', fixes.length ? 'fixed: ' + fixes.join(', ') : 'passed', fixes.length ? '' : 'green'],
       ['spread', spread ? (visibleLength(carrier) > 1 ? 'on' : 'needs 2+ carrier chars') : 'off'],
     ]);
     document.getElementById('enc-copy-btn').classList.add('visible');

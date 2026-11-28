@@ -7,6 +7,7 @@ decode.
 """
 from __future__ import annotations
 
+import re
 import unicodedata
 from dataclasses import dataclass
 from typing import Optional
@@ -102,8 +103,16 @@ def peek(text: str) -> Optional[tuple[int, int]]:
     return split_header(raw[0]) if raw else None
 
 
-def encode(carrier: str, text: str, key: Optional[str] = None, cipher: Cipher = Cipher.GCM,
-           layer: Layer = Layer.TEXT, spread: bool = False) -> str:
+_LONE_SURROGATE = re.compile("[\ud800-\udfff]")
+
+
+@dataclass
+class Encoded:
+    text: str
+    fixes: list[str]
+
+
+def _build(carrier: str, text: str, key, cipher, layer, spread) -> str:
     clean = strip_vs(carrier)
     if not clean:
         raise ValueError("Carrier is empty. Give it at least one visible character.")
@@ -114,6 +123,34 @@ def encode(carrier: str, text: str, key: Optional[str] = None, cipher: Cipher = 
     else:
         header = int(used) << 4
     return hide(clean, bytes([header]) + body, spread)
+
+
+def encode_checked(carrier: str, text: str, key: Optional[str] = None, cipher: Cipher = Cipher.GCM,
+                   layer: Layer = Layer.TEXT, spread: bool = False) -> Encoded:
+    """Encode, then decode the result and compare it with the input.
+
+    If they differ, repair the input (broken surrogates become U+FFFD) and try
+    once more. If it still does not match, raise instead of returning bad output.
+    """
+    fixes: list[str] = []
+    for attempt in range(2):
+        try:
+            out = _build(carrier, text, key, cipher, layer, spread)
+            back = decode(out, key)
+            if back is not None and back.text == text:
+                return Encoded(out, fixes)
+        except UnicodeEncodeError:
+            pass
+        repaired = _LONE_SURROGATE.sub("\ufffd", text)
+        if attempt == 1 or repaired == text:
+            break
+        text, fixes = repaired, ["broken characters replaced with U+FFFD"]
+    raise ValueError("Check failed: the encoded text does not decode back to your message, so no output was made.")
+
+
+def encode(carrier: str, text: str, key: Optional[str] = None, cipher: Cipher = Cipher.GCM,
+           layer: Layer = Layer.TEXT, spread: bool = False) -> str:
+    return encode_checked(carrier, text, key, cipher, layer, spread).text
 
 
 def decode(text: str, key: Optional[str] = None, force_cipher: Optional[Cipher] = None) -> Optional[Decoded]:

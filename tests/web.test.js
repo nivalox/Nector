@@ -2,8 +2,8 @@
 // AES-GCM-SIV is skipped because it loads a library from esm.sh at runtime.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '../web/js/core.js'), 'utf8');
-vm.runInThisContext(src + '\nglobalThis.N = { encode, decode, XFORM, XFORMS, gcmKey, te, toVariationSelector, extractBytes, stripVS, countHiddenBytes };');
-const { encode, decode, XFORM, gcmKey, te, toVariationSelector, countHiddenBytes } = globalThis.N;
+vm.runInThisContext(src + '\nglobalThis.N = { encodeChecked, encode, decode, XFORM, XFORMS, gcmKey, te, toVariationSelector, extractBytes, stripVS, countHiddenBytes };');
+const { encodeChecked, encode, decode, XFORM, gcmKey, te, toVariationSelector, countHiddenBytes } = globalThis.N;
 
 (async () => {
   let fails = 0;
@@ -35,6 +35,14 @@ const { encode, decode, XFORM, gcmKey, te, toVariationSelector, countHiddenBytes
   ok(/encrypted/.test(msg), 'missing key error');
   msg = ''; try { await decode(await encode('x', 'a', 'pw', 'GCM', 'text', false), 'bad', 'auto'); } catch (e) { msg = e.message; }
   ok(/Decryption failed/.test(msg), 'wrong key error');
+
+  const nasty = ['a\nb\n\nc', 'a\r\nb\rc', 'wait \u2014 what \u2013 ok \u2026', 'tab\there\u0000nul', '\uFEFFstarts with a bom', 'x\u2028y'];
+  for (const t of nasty) for (const x of Object.keys(XFORM)) for (const key of ['', 'k']) {
+    const r = await encodeChecked('\u{1F41D}x', t, key, 'GCM', x, true);
+    ok(r.verified && r.fixes.length === 0 && (await decode(r.out, key, 'auto')).text === t, `checked ${JSON.stringify(t)} ${x}`);
+  }
+  const fixed = await encodeChecked('x', 'bad \uD800 char', '', 'GCM', 'text', false);
+  ok(fixed.fixes.length === 1 && (await decode(fixed.out, '', 'auto')).text === 'bad \uFFFD char', 'lone surrogate repaired');
 
   console.log(fails ? `${fails} failures` : 'all web checks passed');
   process.exit(fails ? 1 : 0);
