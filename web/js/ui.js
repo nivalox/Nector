@@ -179,6 +179,8 @@ function switchMode(mode) {
   document.getElementById('panel-decode').style.display = mode === 'decode' ? '' : 'none';
   document.getElementById('tab-encode').classList.toggle('active', mode === 'encode');
   document.getElementById('tab-decode').classList.toggle('active', mode === 'decode');
+  const panel = document.getElementById('panel-' + mode);
+  panel.classList.remove('enter'); void panel.offsetWidth; panel.classList.add('enter');
 }
 
 function showError(id, msg) {
@@ -189,6 +191,9 @@ function showError(id, msg) {
 
 function setOutput(id, text, isEmpty) {
   const el = document.getElementById(id);
+  const wasFilled = el.dataset.filled === '1';
+  el.dataset.filled = isEmpty ? '' : '1';
+  if (!isEmpty && !wasFilled) { el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh'); }
   if (isEmpty) {
     el.innerHTML = `<span style="color:var(--text-dim);font-family:'Syne',sans-serif;font-size:0.85rem;">${text}</span>`;
   } else {
@@ -247,7 +252,7 @@ async function _doEncode() {
   if (!stripVS(carrier)) {
     setOutput('enc-output', 'Encoded text will appear here…', true);
     setStats('enc-stats', []);
-    document.getElementById('enc-copy-btn').classList.remove('visible');
+    setActions('enc', false);
     return;
   }
   try {
@@ -264,12 +269,12 @@ async function _doEncode() {
         ['check', fixes.length ? 'fixed: ' + fixes.join(', ') : 'passed', fixes.length ? '' : 'green'],
       ['spread', spread ? (visibleLength(carrier) > 1 ? 'on' : 'needs 2+ carrier chars') : 'off'],
     ]);
-    document.getElementById('enc-copy-btn').classList.add('visible');
+    setActions('enc', true);
   } catch (e) {
     setOutput('enc-output', 'Encoded text will appear here…', true);
     showError('enc-error', '⚠ ' + e.message);
     setStats('enc-stats', []);
-    document.getElementById('enc-copy-btn').classList.remove('visible');
+    setActions('enc', false);
   }
 }
 
@@ -291,7 +296,7 @@ async function _doDecode() {
     setOutput('dec-output', 'Decoded message will appear here…', true);
     setStats('dec-stats', []);
     showDetectionBadge(null);
-    document.getElementById('dec-copy-btn').classList.remove('visible');
+    setActions('dec', false);
     return;
   }
 
@@ -310,17 +315,17 @@ async function _doDecode() {
         ['mode', mode === 'PLAIN' ? 'plain' : (MODE_INFO[mode]?.label || mode), 'cyan'],
         ['encoding', xform || 'text'],
       ]);
-      document.getElementById('dec-copy-btn').classList.add('visible');
+      setActions('dec', true);
     } else {
       setOutput('dec-output', 'No hidden data found in this text.', true);
       setStats('dec-stats', []);
-      document.getElementById('dec-copy-btn').classList.remove('visible');
+      setActions('dec', false);
     }
   } catch (e) {
     setOutput('dec-output', 'Decoded message will appear here…', true);
     showError('dec-error', '⚠ ' + e.message);
     setStats('dec-stats', []);
-    document.getElementById('dec-copy-btn').classList.remove('visible');
+    setActions('dec', false);
   }
 }
 
@@ -340,6 +345,55 @@ async function copyOutput(outputId, btnId) {
     setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
   }
 }
+
+function setActions(prefix, on) {
+  const wrap = document.getElementById(prefix + '-actions');
+  if (wrap) wrap.parentElement.classList.toggle('has-output', !!on);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SAVE TO FILE
+// ══════════════════════════════════════════════════════════════
+function saveOutput(outputId, btnId, filename) {
+  const el  = document.getElementById(outputId);
+  const btn = document.getElementById(btnId);
+  if (!el.dataset.filled) return;
+  try {
+    const blob = new Blob([el.textContent], { type: 'text/plain;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    btn.textContent = 'Saved!';
+    btn.classList.add('saved');
+  } catch {
+    btn.textContent = 'Failed';
+  }
+  setTimeout(() => { btn.textContent = 'Save'; btn.classList.remove('saved'); }, 2000);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  LOADER
+// ══════════════════════════════════════════════════════════════
+(function () {
+  const loader = document.getElementById('loader');
+  const started = performance.now();
+  const MIN_MS = 1100;
+  let finished = false;
+  function finish() {
+    if (finished) return; finished = true;
+    const wait = Math.max(0, MIN_MS - (performance.now() - started));
+    setTimeout(() => {
+      document.documentElement.classList.remove('loading');
+      if (loader) { loader.classList.add('done'); setTimeout(() => loader.remove(), 700); }
+    }, wait);
+  }
+  const fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
+  const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => window.addEventListener('load', r, { once: true }));
+  Promise.all([fontsReady, loaded]).then(finish);
+  setTimeout(finish, 3500);
+})();
 
 // ── Init ───────────────────────────────────────────────────────
 renderPicker();

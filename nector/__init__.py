@@ -1,5 +1,5 @@
 """Nector: hide messages in plain sight."""
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 
 from .ciphers import Cipher
 from .keys import generate_key, key_strength
